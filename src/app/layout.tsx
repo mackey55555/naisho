@@ -23,12 +23,26 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
+// OG 画像などの絶対URLの基準。Vercel では本番ドメインが環境変数で渡される
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "naisho — 回答は、幹事だけが開ける。",
     template: "%s | naisho",
   },
   description: "誰が来られないかは、誰にも見えない日程調整。",
+  applicationName: "naisho",
+  openGraph: {
+    siteName: "naisho",
+    title: "naisho — 回答は、幹事だけが開ける。",
+    description: "誰が来られないかは、誰にも見えない日程調整。",
+    locale: "ja_JP",
+    type: "website",
+  },
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

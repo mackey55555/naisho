@@ -14,7 +14,26 @@ import { ResponseForm } from "./ResponseForm";
  * 他人の名前・回答・回答人数・集計は取得すらしない。
  */
 
-export const metadata: Metadata = { title: "回答する" };
+export async function generateMetadata({ params }: PageProps<"/e/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const ev = await getPublicEvent(slug);
+  if (!ev) return { title: "回答する" };
+  const title = `${ev.title} の日程調整`;
+  const description = "回答は幹事にだけ届きます。ほかの参加者には見えません。";
+  // ページで openGraph を指定するとレイアウトの設定が置き換わるので、画像もここで指定する
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: "naisho",
+      locale: "ja_JP",
+      type: "website",
+      images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "naisho — 回答は、幹事だけが開ける。" }],
+    },
+  };
+}
 
 export default async function AnswerPage({ params }: PageProps<"/e/[slug]">) {
   const { slug } = await params;

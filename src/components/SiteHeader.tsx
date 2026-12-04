@@ -1,19 +1,12 @@
+import { NAI_PATH, placeNai } from "./nai-glyph";
 import Link from "next/link";
 
+/** ロゴマーク：アクセント色の細い円（封蝋の輪郭）の中に明朝の「内」 */
 export function LogoMark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 22 22" aria-hidden="true">
-      <circle cx="11" cy="11" r="10" fill="none" stroke="var(--color-accent)" strokeWidth="1" />
-      <text
-        x="11"
-        y="15"
-        textAnchor="middle"
-        fontSize="11"
-        fill="var(--color-accent)"
-        style={{ fontFamily: "var(--font-mincho)" }}
-      >
-        内
-      </text>
+      <circle cx="11" cy="11" r="10.5" fill="none" stroke="var(--color-accent)" strokeWidth="1" />
+      <path d={NAI_PATH} transform={placeNai(11, 11.2, 11.6)} fill="var(--color-accent)" />
     </svg>
   );
 }

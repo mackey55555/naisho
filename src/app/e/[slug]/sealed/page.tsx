@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { UrlField } from "@/components/CopyButton";
+import { NAI_PATH, placeNai } from "@/components/nai-glyph";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getOwnResponse, getPublicEvent, isAccepting } from "@/lib/data/participant";
 import { MARKS } from "@/lib/format";
@@ -17,9 +18,7 @@ function SealedEnvelope() {
       <rect x="1" y="1" width="198" height="134" rx="10" fill="var(--color-surface)" stroke="var(--color-line-strong)" strokeWidth="1" />
       <path d="M2 6 L100 76 L198 6" fill="none" stroke="var(--color-line-strong)" strokeWidth="1" />
       <circle cx="100" cy="76" r="20" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="1" />
-      <text x="100" y="83" textAnchor="middle" fontSize="19" fill="var(--color-accent)" style={{ fontFamily: "var(--font-mincho)" }}>
-        内
-      </text>
+      <path d={NAI_PATH} transform={placeNai(100, 76.5, 22.5)} fill="var(--color-accent)" />
     </svg>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { answers, candidates, events, responses } from "@/db/schema";
@@ -28,7 +29,7 @@ export type OwnResponse = {
   answers: Record<string, AnswerValue>; // candidateId -> 値。後から追加された候補はキーなし（未回答）
 };
 
-export async function getPublicEvent(slug: string): Promise<PublicEvent | null> {
+export const getPublicEvent = cache(async function getPublicEvent(slug: string): Promise<PublicEvent | null> {
   if (!SLUG_RE.test(slug)) return null;
   const [ev] = await db
     .select({
@@ -49,7 +50,7 @@ export async function getPublicEvent(slug: string): Promise<PublicEvent | null> 
     .where(eq(candidates.eventId, ev.id))
     .orderBy(asc(candidates.sortOrder), asc(candidates.id));
   return { ...ev, candidates: cands };
-}
+});
 
 export function isAccepting(ev: { deadlineAt: Date | null; closedAt: Date | null }, now = new Date()) {
   if (ev.closedAt) return false;
