@@ -9,6 +9,8 @@ const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 type Props = {
   /** いまテキストエリアに入っている候補（選択済みの表示に使う） */
   selected: string[];
+  /** すでに登録済みの候補（枠線で示し、押せない） */
+  fixed?: string[];
   onToggle: (label: string) => void;
 };
 
@@ -33,7 +35,7 @@ export function CalendarPicker(props: Props) {
   return <CalendarBody {...props} today={new Date(y, m, d)} />;
 }
 
-function CalendarBody({ selected, onToggle, today }: Props & { today: Date }) {
+function CalendarBody({ selected, fixed = [], onToggle, today }: Props & { today: Date }) {
   const [cursor, setCursor] = useState(() => ({ y: today.getFullYear(), m: today.getMonth() }));
 
   const cells = useMemo(() => {
@@ -47,6 +49,7 @@ function CalendarBody({ selected, onToggle, today }: Props & { today: Date }) {
   }, [cursor]);
 
   const selectedSet = new Set(selected);
+  const fixedSet = new Set(fixed);
   const isCurrentMonth = cursor.y === today.getFullYear() && cursor.m === today.getMonth();
   const move = (delta: number) =>
     setCursor(({ y, m }) => {
@@ -88,19 +91,22 @@ function CalendarBody({ selected, onToggle, today }: Props & { today: Date }) {
           if (d === null) return <span key={`e${i}`} className="h-11 w-11" />;
           const label = candidateLabel(cursor.y, cursor.m + 1, d);
           const past = new Date(cursor.y, cursor.m, d) < today;
-          const on = selectedSet.has(label);
+          const registered = fixedSet.has(label);
+          const on = !registered && selectedSet.has(label);
           return (
             <button
               key={d}
               type="button"
-              disabled={past}
+              disabled={past || registered}
               aria-pressed={on}
-              aria-label={`${cursor.m + 1}月${d}日（${WEEK[(i % 7)]}）`}
+              aria-label={`${cursor.m + 1}月${d}日（${WEEK[(i % 7)]}）${registered ? "（登録済み）" : ""}`}
+              title={registered ? "登録済み" : undefined}
               onClick={() => onToggle(label)}
               className={[
                 "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[15px] transition-colors",
                 on ? "bg-ink text-bg" : "text-ink",
-                past ? "cursor-default text-ink-muted opacity-50" : "",
+                registered ? "cursor-default border border-ink-muted text-ink-sub" : "",
+                past && !registered ? "cursor-default text-ink-muted opacity-50" : "",
               ].join(" ")}
             >
               {d}

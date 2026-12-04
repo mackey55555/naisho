@@ -19,7 +19,7 @@ export function CandidateEditor({ adminToken, candidates }: Props) {
     if (res.status === "ok") setText(""); // 追加できたら入力欄を空にする
     return res;
   }, { status: "idle" });
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(true);
   const [target, setTarget] = useState<{ id: string; label: string; answered: number } | null>(null);
   const [delError, setDelError] = useState<string | null>(null);
   const [deleting, startDelete] = useTransition();
@@ -77,7 +77,10 @@ export function CandidateEditor({ adminToken, candidates }: Props) {
               {calendarOpen ? "閉じる" : "カレンダー"}
             </button>
           </div>
-          {calendarOpen && <CalendarPicker selected={[...existing, ...lines]} onToggle={(l) => !existing.includes(l) && toggle(l)} />}
+          {calendarOpen && <>
+              <CalendarPicker selected={lines} fixed={existing} onToggle={toggle} />
+              <p className="field-note -mt-1">枠線の日はすでに登録済みです。塗りつぶした日が追加されます。</p>
+            </>}
           <textarea
             id="add-cands"
             name="candidates"
