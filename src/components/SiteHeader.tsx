@@ -21,7 +21,7 @@ export function SiteHeader({ admin = false, linkHome = false }: { admin?: boolea
   return (
     <header className="flex min-h-[44px] items-center justify-between">
       {linkHome ? (
-        <Link href="/" className="flex min-h-[44px] items-center no-underline" aria-label="naisho トップへ">
+        <Link href="/" className="flex min-h-[44px] items-center no-underline" aria-label="ナイショ トップへ">
           {logo}
         </Link>
       ) : (

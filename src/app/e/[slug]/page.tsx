@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getOwnResponse, getPublicEvent, isAccepting } from "@/lib/data/participant";
+import { OG_IMAGE_ALT, SITE_NAME } from "@/lib/site";
 import { responseCookieName } from "@/lib/tokens";
 import { EventIntro } from "./EventIntro";
 import { ResponseForm } from "./ResponseForm";
@@ -18,20 +19,22 @@ export async function generateMetadata({ params }: PageProps<"/e/[slug]">): Prom
   const { slug } = await params;
   const ev = await getPublicEvent(slug);
   if (!ev) return { title: "回答する" };
-  const title = `${ev.title} の日程調整`;
+  // イベント名だけを出す。回答・人数・名前は入れない
+  const title = `「${ev.title}」の日程調整 — ${SITE_NAME}`;
   const description = "回答は幹事にだけ届きます。ほかの参加者には見えません。";
-  // ページで openGraph を指定するとレイアウトの設定が置き換わるので、画像もここで指定する
+  // ページで openGraph を指定するとレイアウトの設定（共通の OG 画像を含む）が置き換わるので、指定し直す
   return {
-    title,
+    title: { absolute: title },
     description,
     openGraph: {
       title,
       description,
-      siteName: "naisho",
+      siteName: SITE_NAME,
       locale: "ja_JP",
       type: "website",
-      images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "naisho — 回答は、幹事だけが開ける。" }],
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: OG_IMAGE_ALT }],
     },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Noto_Sans_JP, Shippori_Mincho } from "next/font/google";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const notoSansJp = Noto_Sans_JP({
@@ -23,27 +24,23 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-// OG 画像などの絶対URLの基準。Vercel では本番ドメインが環境変数で渡される
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
+// robots は指定しない（＝インデックス可）。/e /admin /created は各セグメントの layout で noindex にする
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "naisho — 回答は、幹事だけが開ける。",
-    template: "%s | naisho",
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "誰が来られないかは、誰にも見えない日程調整。",
-  applicationName: "naisho",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   openGraph: {
-    siteName: "naisho",
-    title: "naisho — 回答は、幹事だけが開ける。",
-    description: "誰が来られないかは、誰にも見えない日程調整。",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     locale: "ja_JP",
     type: "website",
   },
-  robots: { index: false, follow: false },
+  twitter: { card: "summary_large_image" },
   referrer: "no-referrer",
 };
 

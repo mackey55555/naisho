@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CreateEventForm } from "./CreateEventForm";
 
@@ -6,6 +7,10 @@ const STEPS = [
   ["参加者用URLを、LINEなどで送る", "参加者は名前と ○ △ × だけで答えられます。"],
   ["届いた封筒は、幹事だけが開ける", "誰が来られないかは、ほかの参加者には見えません。"],
 ] as const;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { deleted } = await searchParams;
