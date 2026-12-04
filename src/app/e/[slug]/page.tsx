@@ -26,9 +26,11 @@ export default async function AnswerPage({ params }: PageProps<"/e/[slug]">) {
   const accepting = isAccepting(ev);
 
   return (
-    <main className="page">
+    <main className="page page-split">
       <SiteHeader />
+      <div className="split">
       <EventIntro title={ev.title} memo={ev.memo} deadlineAt={ev.deadlineAt} />
+      <div className="split-main lg:pt-2">
       {!accepting ? (
         <section className="flex flex-col gap-4">
           <p className="date m-0 text-[20px] tracking-[0.06em]">回答を締め切りました</p>
@@ -53,6 +55,8 @@ export default async function AnswerPage({ params }: PageProps<"/e/[slug]">) {
           />
         </>
       )}
+      </div>
+      </div>
     </main>
   );
 }

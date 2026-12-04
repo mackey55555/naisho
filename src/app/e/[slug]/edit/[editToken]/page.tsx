@@ -18,11 +18,13 @@ export default async function EditPage({ params }: PageProps<"/e/[slug]/edit/[ed
   const accepting = isAccepting(ev);
 
   return (
-    <main className="page">
+    <main className="page page-split">
       {/* このブラウザでも直せるように Cookie を付け直す */}
       <AdoptCookie slug={slug} editToken={editToken} />
       <SiteHeader />
+      <div className="split">
       <EventIntro title={ev.title} memo={ev.memo} deadlineAt={ev.deadlineAt} />
+      <div className="split-main lg:pt-2">
       {!accepting ? (
         <section className="flex flex-col gap-4">
           <p className="date m-0 text-[20px] tracking-[0.06em]">回答を締め切りました</p>
@@ -38,6 +40,8 @@ export default async function EditPage({ params }: PageProps<"/e/[slug]/edit/[ed
           editToken={editToken}
         />
       )}
+      </div>
+      </div>
     </main>
   );
 }

@@ -37,19 +37,23 @@ export default async function SealedPage({ params }: PageProps<"/e/[slug]/sealed
   const accepting = isAccepting(ev);
 
   return (
-    <main className="page">
+    <main className="page page-split">
       <SiteHeader />
-      <div className="flex flex-col items-center gap-5 pt-8 pb-2">
+      <div className="split">
+      <div className="split-aside is-sticky">
+      <div className="flex flex-col items-center gap-5 pt-8 pb-2 lg:items-start lg:pt-10">
         <SealedEnvelope />
         <h1 className="date m-0 text-[28px] tracking-[0.1em]">封をしました</h1>
-        <p className="m-0 text-center text-[13px] leading-[1.9] text-ink-sub">
+        <p className="m-0 text-center text-[13px] leading-[1.9] text-ink-sub lg:text-left lg:text-[14px]">
           あなたの回答は、幹事だけが開封できます。
           <br />
           ほかの参加者には届いていません。
         </p>
       </div>
+      </div>
+      <div className="split-main lg:pt-10">
 
-      <section className="flex flex-col gap-1 border-t border-line pt-4">
+      <section className="flex flex-col gap-1 border-t border-line pt-4 lg:border-t-0 lg:pt-0">
         <p className="eyebrow mb-2">YOUR COPY</p>
         <p className="m-0 mb-2 text-[13px] text-ink-sub">
           {ev.title}　／　{own.name}
@@ -85,6 +89,8 @@ export default async function SealedPage({ params }: PageProps<"/e/[slug]/sealed
       ) : (
         <p className="notice text-center">回答は締め切られました。</p>
       )}
+      </div>
+      </div>
     </main>
   );
 }

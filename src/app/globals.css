@@ -83,6 +83,62 @@
     gap: 28px;
   }
 
+  /* ---- PC（2カラム） ----
+   * スマホでは縦1列。1024px 以上では左に説明、右に操作を並べる。 */
+  .split,
+  .split-aside,
+  .split-main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  @media (max-width: 1023.98px) {
+    .split-admin > .split-aside,
+    .split-admin > .split-main {
+      display: contents;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .page {
+      max-width: 520px;
+      padding-top: 32px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page.page-split {
+      max-width: 1120px;
+      padding: 40px 48px 96px;
+      gap: 40px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: 88px;
+      align-items: start;
+    }
+
+    /* 幹事画面は出欠表に幅を使う */
+    .page.page-split:has(.split-admin) {
+      max-width: 1280px;
+    }
+
+    .split.split-admin {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: 56px;
+    }
+
+    /* 説明側はスクロールしても見えたままにする */
+    .split-aside.is-sticky {
+      position: sticky;
+      top: 40px;
+    }
+  }
+
   /* 横に長い表などで画面幅が広がらないようにする */
   .page > * {
     min-width: 0;
@@ -312,5 +368,28 @@
 
   dialog.sheet::backdrop {
     background: rgb(15 26 54 / 0.4);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--color-ink-muted);
+    }
+
+    .mark:hover input:not(:checked) + span {
+      border-color: var(--color-ink-muted);
+      color: var(--color-ink-sub);
+    }
+
+    .text-btn:hover {
+      color: var(--color-ink);
+    }
+
+    .row-link:hover {
+      color: var(--color-ink);
+    }
   }
 }

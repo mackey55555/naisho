@@ -12,23 +12,23 @@ type Props = {
   responses: { id: string; name: string; comment: string | null; answers: Record<string, AnswerValue> }[];
 };
 
-/** 全員の回答（出欠表）。初期状態は閉じておく */
+/** 全員の回答（出欠表）。初期状態で開いておく（閉じることもできる） */
 export function ResponsesTable({ adminToken, candidates, responses }: Props) {
   const [target, setTarget] = useState<{ id: string; name: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   return (
-    <details className="group">
+    <details className="group" open>
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-[13px] text-ink-sub [&::-webkit-details-marker]:hidden">
-        全員の回答を見る（{responses.length}人）
+        全員の回答（{responses.length}人）
         <ChevronIcon className="transition-transform group-open:rotate-90" />
       </summary>
       {responses.length === 0 ? (
         <p className="notice pt-2 pb-4">まだ回答はありません。</p>
       ) : (
-        <div className="relative -mx-6 overflow-x-auto px-6 pt-2 pb-2">
-          <table className="w-max min-w-full border-collapse text-[13px]">
+        <div className="relative -mx-6 overflow-x-auto px-6 pt-2 pb-2 lg:mx-0 lg:px-0">
+          <table className="w-max min-w-full border-collapse lg:w-full text-[13px]">
             <thead>
               <tr className="border-b border-line">
                 <th scope="col" className="sticky left-0 bg-bg py-2 pr-3 text-left font-normal text-ink-muted">
@@ -65,7 +65,7 @@ export function ResponsesTable({ adminToken, candidates, responses }: Props) {
                       </td>
                     );
                   })}
-                  <td className="max-w-[14rem] px-2 py-2 text-[12px] leading-[1.6] text-ink-sub">{r.comment}</td>
+                  <td className="max-w-[14rem] px-2 py-2 lg:max-w-none lg:min-w-[10rem] text-[12px] leading-[1.6] text-ink-sub">{r.comment}</td>
                   <td className="py-1 text-right">
                     <button
                       type="button"
