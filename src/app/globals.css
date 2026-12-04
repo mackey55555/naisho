@@ -393,3 +393,45 @@
     }
   }
 }
+
+/* 利用規約・プライバシーポリシーの本文 */
+@layer components {
+  @media (min-width: 1024px) {
+    .page.legal-page {
+      max-width: 680px;
+      padding-top: 40px;
+      padding-bottom: 96px;
+    }
+  }
+
+  .legal p,
+  .legal li {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.95;
+    color: var(--color-ink-sub);
+  }
+
+  .legal ul,
+  .legal ol {
+    margin: 0;
+    padding-left: 1.4em;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .legal ul {
+    list-style: disc;
+  }
+
+  .legal ol {
+    list-style: decimal;
+  }
+
+  .legal a {
+    color: var(--color-ink);
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-line-strong);
+  }
+}
