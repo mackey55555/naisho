@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* デザイントークン（仕様書 §5）。bg-bg / text-ink / border-line などで使う */
+@theme {
+  --color-*: initial;
+  --color-bg: #f5f6f9;
+  --color-surface: #ffffff;
+  --color-line: #e3e6ee;
+  --color-line-strong: #d3d8e4;
+  --color-ink: #0f1a36;
+  --color-ink-sub: #3e4864;
+  --color-ink-muted: #5e6884;
+  --color-accent: #8a6a2f;
+  --color-bar-sub: #aeb6c9;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+
+  --font-sans: var(--font-noto-sans-jp), "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-mincho: var(--font-shippori-mincho), "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-latin: var(--font-cormorant), "Times New Roman", serif;
+
+  --tracking-body: 0.03em;
+  --tracking-label: 0.08em;
+  --tracking-button: 0.12em;
+  --tracking-eyebrow: 0.2em;
+  --tracking-logo: 0.32em;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+button,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+::placeholder {
+  /* line 上の surface で 4.5:1 を満たす ink-muted を使う */
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }
