@@ -1,11 +1,11 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { answers, responses } from "@/db/schema";
+import { answers, events, responses } from "@/db/schema";
 import { getOwnResponse, getPublicEvent, isAccepting } from "@/lib/data/participant";
 import {
   RESPONSE_COOKIE_MAX_AGE,
@@ -30,6 +30,11 @@ async function setResponseCookie(slug: string, editToken: string) {
     path: `/e/${slug}`,
     maxAge: RESPONSE_COOKIE_MAX_AGE,
   });
+}
+
+/** 自動削除の起点（締め切りのないイベント用）を今に更新する */
+function touchEvent(eventId: string) {
+  return db.update(events).set({ lastActivityAt: sql`now()` }).where(eq(events.id, eventId));
 }
 
 export async function submitResponse(slug: string, _prev: RespondState, formData: FormData): Promise<RespondState> {
@@ -72,6 +77,7 @@ export async function submitResponse(slug: string, _prev: RespondState, formData
           .where(and(eq(responses.id, existing.id), eq(responses.eventId, ev.id))),
         db.delete(answers).where(eq(answers.responseId, existing.id)),
         db.insert(answers).values(values.map((v) => ({ ...v, responseId: existing.id }))),
+        touchEvent(ev.id),
       ]);
       await setResponseCookie(slug, token);
     } else {
@@ -86,6 +92,7 @@ export async function submitResponse(slug: string, _prev: RespondState, formData
           editTokenHash: hashToken(editToken),
         }),
         db.insert(answers).values(values.map((v) => ({ ...v, responseId }))),
+        touchEvent(ev.id),
       ]);
       await setResponseCookie(slug, editToken);
     }

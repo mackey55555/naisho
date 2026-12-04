@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, max } from "drizzle-orm";
+import { and, eq, max, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -104,7 +104,11 @@ export async function deleteResponse(adminToken: string, responseId: string): Pr
   const ev = await verifyAdmin(adminToken);
   if (!ev) return { ok: false, message: NOT_ALLOWED };
   if (!uuid.safeParse(responseId).success) return { ok: false, message: "回答が見つかりません" };
-  await db.delete(responses).where(and(eq(responses.id, responseId), eq(responses.eventId, ev.id)));
+  await db.batch([
+    db.delete(responses).where(and(eq(responses.id, responseId), eq(responses.eventId, ev.id))),
+    // 回答の削除も「最後の動き」として自動削除の起点を更新する
+    db.update(events).set({ lastActivityAt: sql`now()` }).where(eq(events.id, ev.id)),
+  ]);
   refresh();
   return { ok: true };
 }

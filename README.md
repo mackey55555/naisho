@@ -25,7 +25,8 @@
 - 参加者向けのデータ取得は [src/lib/data/participant.ts](src/lib/data/participant.ts) にまとめ、他人の回答・人数・集計を読むクエリを置いていない
 - 幹事向けのデータ取得 [src/lib/data/admin.ts](src/lib/data/admin.ts) は adminToken のハッシュ照合（`timingSafeEqual`）を通ったときだけ動く
 - 幹事の Server Action は毎回トークンを照合し、操作対象がそのイベントのものかを SQL の条件でも確かめる
-- `Referrer-Policy: no-referrer`、noindex（meta と `X-Robots-Tag`）、`robots.txt` で全体を Disallow
+- `Referrer-Policy: no-referrer`
+- /e /admin /created は noindex（meta と `X-Robots-Tag: noindex, nofollow, noarchive`）。`robots.txt` では塞がない（塞ぐと noindex が読まれないため）
 
 ## 開発
 
@@ -43,3 +44,21 @@ pnpm db:migrate    # DATABASE_URL_UNPOOLED（直接接続）で適用
 ```
 
 チェック：`pnpm lint && pnpm typecheck && pnpm build`
+
+## 環境変数
+
+値はリポジトリに書かない。Vercel の Environment Variables に設定する。
+
+| 名前 | 用途 |
+|---|---|
+| `DATABASE_URL` / `DATABASE_URL_UNPOOLED` | Neon（Vercel の Neon 連携で自動設定） |
+| `CRON_SECRET` | `/api/cron/purge` の認証。Vercel Cron が `Authorization: Bearer` で付けて呼ぶ。未設定なら常に 401 |
+| `RATE_LIMIT_SALT` | レート制限で IP をハッシュするときのソルト |
+
+## 自動削除
+
+`vercel.json` の cron で毎日 1 回（03:00 JST ごろ）`/api/cron/purge` を呼ぶ。
+
+- 締め切りから 90 日たったイベントを削除（締め切りがなければ `last_activity_at` から 90 日）。候補・回答は cascade で消える
+- `last_activity_at` は回答の送信・編集・削除で更新する
+- 24 時間より古い `rate_limits` の行も削除

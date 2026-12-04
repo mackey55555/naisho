@@ -18,6 +18,8 @@ export const events = pgTable("events", {
   deadlineAt: timestamp("deadline_at", { withTimezone: true }),
   closedAt: timestamp("closed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** 最後に回答が送られた・直された・消された時刻。締め切りのないイベントの自動削除に使う */
+  lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const candidates = pgTable(
@@ -68,4 +70,18 @@ export const answers = pgTable(
     primaryKey({ columns: [t.responseId, t.candidateId] }),
     index("answers_candidate_idx").on(t.candidateId),
   ],
+);
+
+/**
+ * レート制限のカウンター。key は「操作の種類:sha256(IP + RATE_LIMIT_SALT)[:イベント]」。
+ * IP アドレスそのものは保存しない。古い行は /api/cron/purge で消す。
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] }), index("rate_limits_window_idx").on(t.windowStart)],
 );
