@@ -76,7 +76,7 @@
     margin-inline: auto;
     width: 100%;
     max-width: 440px;
-    min-height: 100dvh;
+    flex: 1 0 auto; /* フッターを画面の下に押し下げる */
     padding: 24px 24px 48px;
     display: flex;
     flex-direction: column;

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Noto_Sans_JP, Shippori_Mincho } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
 
 const notoSansJp = Noto_Sans_JP({
@@ -56,7 +57,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ja"
       className={`${notoSansJp.variable} ${shipporiMincho.variable} ${cormorant.variable} antialiased`}
     >
-      <body className="min-h-dvh bg-bg text-ink">{children}</body>
+      <body className="flex min-h-dvh flex-col bg-bg text-ink">
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }
