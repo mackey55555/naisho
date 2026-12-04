@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# naisho
 
-## Getting Started
+回答非公開の日程調整アプリ。参加者は他人の回答を一切見られず、全員の回答を見られるのは幹事だけ。
 
-First, run the development server:
+## 構成
+
+- Next.js 16（App Router / Server Actions）、Tailwind CSS v4、Drizzle ORM + Neon（HTTP ドライバ）
+- 認証なし。URL のトークンで権限を分ける
+  - 参加者：`/e/[slug]`（slug は nanoid(10)）
+  - 回答の編集：Cookie `r_<slug>`（httpOnly・90日）または `/e/[slug]/edit/[editToken]`
+  - 幹事：`/admin/[adminToken]`（adminToken は nanoid(24)。作成時に一度だけ表示し、DB には sha256 だけを保存）
+
+| URL | 内容 |
+|---|---|
+| `/` | イベント作成 |
+| `/created/[slug]` | 作成完了（再読み込み時は参加者用URLのみ） |
+| `/e/[slug]` | 回答 |
+| `/e/[slug]/sealed` | 送信完了（自分の控え） |
+| `/e/[slug]/edit/[editToken]` | 別端末からの編集 |
+| `/admin/[adminToken]` | 集計・全回答・イベント管理 |
+| `/admin/[adminToken]/csv` | 出欠表CSV（UTF-8 BOM付き） |
+
+## 秘匿性の担保
+
+- 参加者向けのデータ取得は [src/lib/data/participant.ts](src/lib/data/participant.ts) にまとめ、他人の回答・人数・集計を読むクエリを置いていない
+- 幹事向けのデータ取得 [src/lib/data/admin.ts](src/lib/data/admin.ts) は adminToken のハッシュ照合（`timingSafeEqual`）を通ったときだけ動く
+- 幹事の Server Action は毎回トークンを照合し、操作対象がそのイベントのものかを SQL の条件でも確かめる
+- `Referrer-Policy: no-referrer`、noindex（meta と `X-Robots-Tag`）、`robots.txt` で全体を Disallow
+
+## 開発
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+npx vercel env pull .env.local   # DATABASE_URL / DATABASE_URL_UNPOOLED
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+スキーマを変えたとき：
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm db:generate   # drizzle/ に SQL を生成
+pnpm db:migrate    # DATABASE_URL_UNPOOLED（直接接続）で適用
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+チェック：`pnpm lint && pnpm typecheck && pnpm build`

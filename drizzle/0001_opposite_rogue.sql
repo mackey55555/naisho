@@ -1,0 +1,1 @@
+CREATE INDEX "responses_edit_token_idx" ON "responses" USING btree ("edit_token_hash");

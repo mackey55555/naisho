@@ -26,33 +26,291 @@
   --tracking-logo: 0.32em;
 }
 
-html {
-  background: var(--color-bg);
-  color: var(--color-ink);
-  -webkit-text-size-adjust: 100%;
+/* 要素の土台。@layer に入れて、コンポーネントや Tailwind のクラスで上書きできるようにする */
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    letter-spacing: var(--tracking-body);
+    -webkit-tap-highlight-color: transparent;
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  p {
+    /* 日本語を文節で折り返す（対応ブラウザのみ） */
+    word-break: auto-phrase;
+  }
+
+  input,
+  textarea,
+  button,
+  select {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  ::placeholder {
+    /* surface 上で 4.5:1 を満たす ink-muted を使う */
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 }
 
-body {
-  font-family: var(--font-sans);
-  letter-spacing: var(--tracking-body);
-  -webkit-tap-highlight-color: transparent;
-}
+/* ---- 共通パーツ（§5 形と余白） ---- */
+@layer components {
+  .page {
+    position: relative;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 440px;
+    min-height: 100dvh;
+    padding: 24px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
 
-input,
-textarea,
-button,
-select {
-  font: inherit;
-  letter-spacing: inherit;
-}
+  /* 横に長い表などで画面幅が広がらないようにする */
+  .page > * {
+    min-width: 0;
+  }
 
-::placeholder {
-  /* line 上の surface で 4.5:1 を満たす ink-muted を使う */
-  color: var(--color-ink-muted);
-  opacity: 1;
-}
+  .eyebrow {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-ink-muted);
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    color: var(--color-ink-sub);
+    letter-spacing: var(--tracking-label);
+  }
+
+  .field-note {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .input,
+  .textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 16px; /* 16px 未満だと iOS で拡大されるため */
+  }
+
+  .input {
+    height: 52px;
+    padding: 0 16px;
+  }
+
+  .textarea {
+    padding: 14px 16px;
+    line-height: 1.8;
+    resize: vertical;
+    min-height: 52px;
+  }
+
+  .input:focus,
+  .textarea:focus {
+    border-color: var(--color-ink);
+    outline: none;
+  }
+
+  .input[aria-invalid="true"],
+  .textarea[aria-invalid="true"] {
+    border-color: var(--color-ink);
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 56px;
+    border-radius: 28px;
+    font-size: 15px;
+    letter-spacing: var(--tracking-button);
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 120ms ease;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font-weight: 500;
+    border: 1px solid var(--color-ink);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border: 1px solid var(--color-line-strong);
+  }
+
+  .btn-sm {
+    height: 48px;
+    border-radius: 24px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    background: var(--color-line-strong);
+    border-color: var(--color-line-strong);
+    color: var(--color-ink-sub);
+  }
+
+  .btn-secondary:disabled {
+    background: transparent;
+    color: var(--color-ink-muted);
+  }
+
+  .btn:active:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 13px;
+    color: var(--color-ink-sub);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-line-strong);
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+
+  .hairline {
+    border-color: var(--color-line);
+  }
+
+  .alert {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: var(--color-surface);
+  }
+
+  .notice {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--color-ink-sub);
+  }
+
+  .date {
+    font-family: var(--font-mincho);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  /* ○△× のボタン（ラジオ）。見分けは色ではなく形で付ける */
+  .mark {
+    position: relative;
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+
+  .mark input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .mark span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    font-size: 16px;
+    color: var(--color-ink-muted);
+    border: 1px solid var(--color-line-strong);
+    background: transparent;
+    pointer-events: none;
+    transition: background-color 100ms ease;
+  }
+
+  .mark input:focus-visible + span {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .mark[data-v="2"] input:checked + span {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  .mark[data-v="1"] input:checked + span {
+    border: 1.5px solid var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .mark[data-v="0"] input:checked + span {
+    background: var(--color-line-strong);
+    border-color: var(--color-line-strong);
+    color: var(--color-ink-sub);
+  }
+
+  dialog.sheet {
+    margin: auto;
+    width: calc(100% - 32px);
+    max-width: 400px;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    padding: 24px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  dialog.sheet::backdrop {
+    background: rgb(15 26 54 / 0.4);
+  }
 }

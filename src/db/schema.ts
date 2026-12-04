@@ -46,7 +46,10 @@ export const responses = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("responses_event_idx").on(t.eventId, t.createdAt)],
+  (t) => [
+    index("responses_event_idx").on(t.eventId, t.createdAt),
+    index("responses_edit_token_idx").on(t.editTokenHash),
+  ],
 );
 
 /** value: 2=○ 1=△ 0=× */
