@@ -7,6 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { candidates, events, responses } from "@/db/schema";
 import { verifyAdmin } from "@/lib/data/admin";
+import { RATE_LIMITED_MESSAGE, isRateLimited } from "@/lib/ratelimit";
 import {
   candidateLinesSchema,
   deadlineSchema,
@@ -29,6 +30,7 @@ const NOT_ALLOWED = "このURLでは操作できません";
 const uuid = z.uuid();
 
 export async function setAccepting(adminToken: string, accepting: boolean): Promise<AdminResult> {
+  if (await isRateLimited("admin")) return { ok: false, message: RATE_LIMITED_MESSAGE };
   const ev = await verifyAdmin(adminToken);
   if (!ev) return { ok: false, message: NOT_ALLOWED };
   if (accepting) {
@@ -48,6 +50,7 @@ export async function setAccepting(adminToken: string, accepting: boolean): Prom
 const settingsSchema = z.object({ title: titleSchema, memo: memoSchema, deadline: deadlineSchema });
 
 export async function updateSettings(adminToken: string, _prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  if (await isRateLimited("admin")) return { status: "error", message: RATE_LIMITED_MESSAGE };
   const ev = await verifyAdmin(adminToken);
   if (!ev) return { status: "error", message: NOT_ALLOWED };
   const parsed = settingsSchema.safeParse({
@@ -65,6 +68,7 @@ export async function updateSettings(adminToken: string, _prev: AdminFormState, 
 }
 
 export async function addCandidates(adminToken: string, _prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  if (await isRateLimited("admin")) return { status: "error", message: RATE_LIMITED_MESSAGE };
   const ev = await verifyAdmin(adminToken);
   if (!ev) return { status: "error", message: NOT_ALLOWED };
   const existing = await db
@@ -88,6 +92,7 @@ export async function addCandidates(adminToken: string, _prev: AdminFormState, f
 }
 
 export async function deleteCandidate(adminToken: string, candidateId: string): Promise<AdminResult> {
+  if (await isRateLimited("admin")) return { ok: false, message: RATE_LIMITED_MESSAGE };
   const ev = await verifyAdmin(adminToken);
   if (!ev) return { ok: false, message: NOT_ALLOWED };
   if (!uuid.safeParse(candidateId).success) return { ok: false, message: "候補日が見つかりません" };
@@ -101,6 +106,7 @@ export async function deleteCandidate(adminToken: string, candidateId: string): 
 }
 
 export async function deleteResponse(adminToken: string, responseId: string): Promise<AdminResult> {
+  if (await isRateLimited("admin")) return { ok: false, message: RATE_LIMITED_MESSAGE };
   const ev = await verifyAdmin(adminToken);
   if (!ev) return { ok: false, message: NOT_ALLOWED };
   if (!uuid.safeParse(responseId).success) return { ok: false, message: "回答が見つかりません" };
@@ -114,6 +120,7 @@ export async function deleteResponse(adminToken: string, responseId: string): Pr
 }
 
 export async function deleteEvent(adminToken: string, confirmTitle: string): Promise<AdminResult> {
+  if (await isRateLimited("admin")) return { ok: false, message: RATE_LIMITED_MESSAGE };
   const ev = await verifyAdmin(adminToken);
   if (!ev) return { ok: false, message: NOT_ALLOWED };
   if (typeof confirmTitle !== "string" || confirmTitle.trim() !== ev.title) {

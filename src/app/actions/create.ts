@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/db";
 import { candidates, events } from "@/db/schema";
+import { HONEYPOT_FIELD } from "@/lib/honeypot";
+import { RATE_LIMITED_MESSAGE, isRateLimited } from "@/lib/ratelimit";
 import { hashToken, newSlug, newToken } from "@/lib/tokens";
 import {
   candidateLinesSchema,
@@ -32,6 +34,8 @@ const schema = z.object({
 });
 
 export async function createEvent(_prev: CreateState, formData: FormData): Promise<CreateState> {
+  if (await isRateLimited("create")) return { status: "error", message: RATE_LIMITED_MESSAGE };
+
   const parsed = schema.safeParse({
     title: formString(formData.get("title")),
     candidates: formString(formData.get("candidates")),
@@ -44,6 +48,11 @@ export async function createEvent(_prev: CreateState, formData: FormData): Promi
   const eventId = randomUUID();
   const slug = newSlug();
   const adminToken = newToken();
+
+  // おとり欄に入力があればボットとみなす。成功したように見せて、何も保存しない
+  if (formString(formData.get(HONEYPOT_FIELD))) {
+    return { status: "created", slug, title, adminToken };
+  }
 
   try {
     await db.batch([

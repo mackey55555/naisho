@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { answers, events, responses } from "@/db/schema";
 import { getOwnResponse, getPublicEvent, isAccepting } from "@/lib/data/participant";
+import { RATE_LIMITED_MESSAGE, isRateLimited } from "@/lib/ratelimit";
 import {
   RESPONSE_COOKIE_MAX_AGE,
   hashToken,
@@ -40,6 +41,7 @@ function touchEvent(eventId: string) {
 export async function submitResponse(slug: string, _prev: RespondState, formData: FormData): Promise<RespondState> {
   const ev = await getPublicEvent(slug);
   if (!ev) return { status: "error", message: "このイベントは見つかりません" };
+  if (await isRateLimited("respond", ev.slug)) return { status: "error", message: RATE_LIMITED_MESSAGE };
   if (!isAccepting(ev)) return { status: "error", message: "回答を締め切りました" };
 
   const name = nameSchema.safeParse(formString(formData.get("name")));

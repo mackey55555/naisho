@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { createEvent, type CreateState } from "@/app/actions/create";
 import { CalendarPicker } from "@/components/CalendarPicker";
 import { CalendarIcon } from "@/components/icons";
+import { HONEYPOT_FIELD } from "@/lib/honeypot";
 import { DEFAULT_RULE, LIMITS, splitCandidateLines } from "@/lib/validation";
 import { CreatedView } from "./CreatedView";
 
@@ -39,6 +40,13 @@ export function CreateEventForm() {
 
   return (
     <form action={action} className="flex flex-col gap-7" noValidate>
+      {/* ボット対策のおとり欄。画面外に置き、支援技術からも隠し、Tab でも止まらない */}
+      <div aria-hidden="true" className="pointer-events-none fixed top-0 -left-[10000px] h-px w-px overflow-hidden">
+        <label>
+          この欄は空のままにしてください
+          <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
       <div className="field">
         <label htmlFor="title" className="field-label">
           イベント名
