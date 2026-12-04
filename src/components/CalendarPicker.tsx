@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { candidateLabel } from "@/lib/format";
 import { ChevronIcon } from "./icons";
 
@@ -16,11 +16,24 @@ type Props = {
  * 候補日の入力補助。日付をタップすると「12/18（金）」の形で末尾に1行足す。
  * もう一度タップすると、その行を取り除く。
  */
-export function CalendarPicker({ selected, onToggle }: Props) {
-  const today = useMemo(() => {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  }, []);
+const noop = () => () => {};
+const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
+
+export function CalendarPicker(props: Props) {
+  // 「今日」はブラウザの時刻で決める。サーバー（UTC）とずれて表示が食い違わないよう、
+  // サーバーでは同じ高さの空枠だけを出し、ブラウザで本体を描く。
+  const key = useSyncExternalStore(noop, todayKey, () => null);
+  if (key === null) {
+    return <div className="h-[358px] rounded-xl border border-line bg-surface" aria-hidden="true" />;
+  }
+  const [y, m, d] = key.split("-").map(Number);
+  return <CalendarBody {...props} today={new Date(y, m, d)} />;
+}
+
+function CalendarBody({ selected, onToggle, today }: Props & { today: Date }) {
   const [cursor, setCursor] = useState(() => ({ y: today.getFullYear(), m: today.getMonth() }));
 
   const cells = useMemo(() => {
@@ -28,7 +41,8 @@ export function CalendarPicker({ selected, onToggle }: Props) {
     const days = new Date(cursor.y, cursor.m + 1, 0).getDate();
     const list: (number | null)[] = Array(first.getDay()).fill(null);
     for (let d = 1; d <= days; d++) list.push(d);
-    while (list.length % 7 !== 0) list.push(null);
+    // 月によって5行・6行と変わらないよう、常に6行（42マス）で描く
+    while (list.length < 42) list.push(null);
     return list;
   }, [cursor]);
 

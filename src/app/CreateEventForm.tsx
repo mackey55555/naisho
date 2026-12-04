@@ -13,7 +13,7 @@ export function CreateEventForm() {
   const [cands, setCands] = useState("");
   const [memo, setMemo] = useState(DEFAULT_RULE);
   const [deadline, setDeadline] = useState("");
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(true);
 
   // 作成できたら URL だけ /created/[slug] にする（adminToken はURLに入れない）
   useEffect(() => {
