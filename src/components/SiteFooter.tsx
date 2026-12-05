@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OPERATOR_URL } from "./LegalPage";
 
 export function SiteFooter() {
   return (
@@ -15,7 +16,17 @@ export function SiteFooter() {
           </Link>
         </li>
       </ul>
-      <p className="m-0 mt-2 text-[11px] tracking-[0.08em] text-ink-muted">運営：Arti</p>
+      <p className="m-0 mt-2 text-[11px] tracking-[0.08em] text-ink-muted">
+        運営：
+        <a
+          href={OPERATOR_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="-my-3 inline-block py-3 text-ink-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+        >
+          Arti
+        </a>
+      </p>
     </footer>
   );
 }

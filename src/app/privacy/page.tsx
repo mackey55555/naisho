@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CONTACT_EMAIL, ENACTED, LegalPage, LegalSection, OPERATOR } from "@/components/LegalPage";
+import { CONTACT_EMAIL, ENACTED, LegalPage, LegalSection, OPERATOR, OPERATOR_URL } from "@/components/LegalPage";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,7 +17,11 @@ export default function PrivacyPage() {
       enacted={ENACTED}
     >
       <LegalSection title="1. 運営者">
-        <p>{OPERATOR}</p>
+        <p>
+          <a href={OPERATOR_URL} target="_blank" rel="noopener noreferrer">
+            {OPERATOR}
+          </a>
+        </p>
         <p>
           連絡先：<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </p>

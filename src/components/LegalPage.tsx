@@ -40,6 +40,7 @@ export function LegalSection({ title, children }: { title: string; children: Rea
 }
 
 export const OPERATOR = "Arti（槇原 瑛）";
+export const OPERATOR_URL = "https://arti-lab.jp";
 export const CONTACT_EMAIL = "a.makihara@arti-lab.jp";
 /** 制定日。改定したときは制定日を残し、改定日を足す */
 export const ENACTED = "2026年12月5日";
