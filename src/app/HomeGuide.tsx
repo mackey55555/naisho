@@ -1,4 +1,5 @@
 import { ChevronIcon } from "@/components/icons";
+import { JsonLd } from "@/components/JsonLd";
 
 /*
  * トップページの作成フォームの下に置く説明（特長・使い方・よくある質問）。
@@ -126,20 +127,17 @@ export function HomeGuide() {
 
 /** 検索エンジン向けの FAQ（画面の FAQ と同じ文面） */
 export function FaqJsonLd() {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQ.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
   return (
-    <script
-      type="application/ld+json"
-      // < をエスケープして、文面に何が入っても script を閉じられないようにする
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: FAQ.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }}
     />
   );
 }

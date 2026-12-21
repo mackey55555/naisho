@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { UrlField } from "@/components/CopyButton";
 import { NAI_PATH, placeNai } from "@/components/nai-glyph";
+import { ChevronIcon } from "@/components/icons";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getOwnResponse, getPublicEvent, isAccepting } from "@/lib/data/participant";
 import { MARKS } from "@/lib/format";
@@ -88,6 +89,20 @@ export default async function SealedPage({ params }: PageProps<"/e/[slug]/sealed
       ) : (
         <p className="notice text-center">回答は締め切られました。</p>
       )}
+
+      {/* 回答した人が、次は幹事として使えるように */}
+      <section className="mt-6 flex flex-col gap-2 border-t border-line pt-8" aria-labelledby="next-h">
+        <h2 id="next-h" className="date m-0 text-[18px] tracking-[0.06em]">
+          次の集まりは、ナイショで
+        </h2>
+        <p className="m-0 text-[13px] leading-[1.9] text-ink-sub">
+          回答がほかの人に見えない日程調整を、登録不要・無料でつくれます。
+        </p>
+        <Link href="/" className="text-btn -ml-1 self-start">
+          日程調整をつくる
+          <ChevronIcon size={14} className="ml-1" />
+        </Link>
+      </section>
       </div>
       </div>
     </main>
