@@ -411,7 +411,8 @@
 /* 利用規約・プライバシーポリシーの本文 */
 @layer components {
   @media (min-width: 1024px) {
-    .page.legal-page {
+    .page.legal-page,
+    .page.reading-page {
       max-width: 680px;
       padding-top: 40px;
       padding-bottom: 96px;
@@ -419,7 +420,9 @@
   }
 
   .legal p,
-  .legal li {
+  .legal li,
+  .prose p,
+  .prose li {
     margin: 0;
     font-size: 14px;
     line-height: 1.95;
@@ -427,7 +430,9 @@
   }
 
   .legal ul,
-  .legal ol {
+  .legal ol,
+  .prose ul,
+  .prose ol {
     margin: 0;
     padding-left: 1.4em;
     display: flex;
@@ -435,15 +440,66 @@
     gap: 6px;
   }
 
-  .legal ul {
+  .legal ul,
+  .prose ul {
     list-style: disc;
   }
 
-  .legal ol {
+  .legal ol,
+  .prose ol {
     list-style: decimal;
   }
 
-  .legal a {
+  .prose strong {
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .prose h3 {
+    margin: 8px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.7;
+    color: var(--color-ink);
+  }
+
+  /* 本文中の例文（告知文・ルールなど） */
+  .prose .example {
+    margin: 0;
+    padding: 14px 16px;
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--color-ink);
+    white-space: pre-line;
+  }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+    color: var(--color-ink-sub);
+  }
+
+  .prose th {
+    color: var(--color-ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .legal a,
+  .prose a {
     color: var(--color-ink);
     text-underline-offset: 4px;
     text-decoration-color: var(--color-line-strong);

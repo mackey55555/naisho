@@ -1,5 +1,7 @@
 import { ChevronIcon } from "@/components/icons";
+import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
+import { GUIDES } from "./guide/guides";
 
 /*
  * トップページの作成フォームの下に置く説明（特長・使い方・よくある質問）。
@@ -105,6 +107,26 @@ export function HomeGuide() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section aria-labelledby="guides" className="flex flex-col gap-7 lg:gap-10">
+        <SectionHead en="Guide" ja="場面別のガイド" id="guides" />
+        <ul className="m-0 grid list-none gap-4 p-0 lg:grid-cols-3 lg:gap-6">
+          {GUIDES.map((g) => (
+            <li key={g.slug} className="flex">
+              <Link
+                href={`/guide/${g.slug}`}
+                className="flex w-full flex-col justify-between gap-4 rounded-xl border border-line bg-surface p-6 no-underline"
+              >
+                <span className="text-[15px] leading-[1.7] font-medium text-ink">{g.title}</span>
+                <span className="flex items-center gap-1 text-[13px] text-ink-sub">
+                  読む
+                  <ChevronIcon size={14} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="faq" className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-[88px]">
