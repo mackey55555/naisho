@@ -16,8 +16,8 @@ export const RATE_LIMITED_MESSAGE = "短時間に操作が集中しています�
 export const RATE_LIMITS = {
   /** イベント作成：IP ごとに 1時間 10回 */
   create: { limit: 10, windowSec: 60 * 60 },
-  /** 回答の送信・更新：IP × イベントごとに 10分 20回 */
-  respond: { limit: 20, windowSec: 10 * 60 },
+  /** 回答の送信・更新：IP × イベントごとに 10分 100回（職場の Wi-Fi など、同じ IP から大勢が答えても止まらないように） */
+  respond: { limit: 100, windowSec: 10 * 60 },
   /** 幹事の操作：IP ごとに 10分 60回 */
   admin: { limit: 60, windowSec: 10 * 60 },
 } as const;

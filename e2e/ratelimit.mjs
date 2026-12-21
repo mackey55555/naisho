@@ -68,19 +68,32 @@ try {
   assert.equal(hpN, 0);
   ok("おとり欄に入力があると、成功画面は出るが保存されない（画面外・aria-hidden・tabindex=-1）");
 
-  // 3. 回答：IP×イベントで 20 回まで、21 回目は拒否
-  const [ev] = await sql`select slug from events where title = ${`RLテスト${R} 1`}`;
-  const ctx4 = await b.newContext({ extraHTTPHeaders: { "x-forwarded-for": ip() } });
-  const p4 = await ctx4.newPage();
-  for (let i = 1; i <= 21; i++) {
-    await p4.goto(`${BASE}/e/${ev.slug}`);
-    await p4.getByLabel("お名前").fill(`rl${i}`);
+  // 3. 回答：IP×イベントで 100 回まで、101 回目は拒否（98 回分を数えた状態から 3 回送る）
+  if (SALT) {
+    const [ev] = await sql`select slug from events where title = ${`RLテスト${R} 1`}`;
+    const respIp = ip();
+    const win = 600000;
+    const ws = new Date(Math.floor(Date.now() / win) * win);
+    await sql`insert into rate_limits (key, window_start, count) values (${`respond:${sha(respIp + SALT)}:${ev.slug}`}, ${ws}, 98)`;
+    const ctx4 = await b.newContext({ extraHTTPHeaders: { "x-forwarded-for": respIp } });
+    const p4 = await ctx4.newPage();
+    for (let i = 99; i <= 101; i++) {
+      await p4.goto(`${BASE}/e/${ev.slug}`);
+      await p4.getByLabel("お名前").fill(`rl${i}`);
+      await p4.getByRole("radiogroup").first().getByLabel(/行ける$/).check();
+      await p4.getByRole("button", { name: /封をし/ }).click();
+      if (i <= 100) await p4.waitForURL("**/sealed");
+      else await p4.getByText(MSG).waitFor();
+    }
+    // 同じ IP でも、別のイベントへの回答は別に数える
+    const [ev2] = await sql`select slug from events where title = ${`RLテスト${R} 3`}`;
+    await p4.goto(`${BASE}/e/${ev2.slug}`);
+    await p4.getByLabel("お名前").fill("rl-other");
     await p4.getByRole("radiogroup").first().getByLabel(/行ける$/).check();
     await p4.getByRole("button", { name: /封をし/ }).click();
-    if (i <= 20) await p4.waitForURL("**/sealed");
-    else await p4.getByText(MSG).waitFor();
+    await p4.waitForURL("**/sealed");
+    ok("回答の送信・更新：100回までは通り、101回目は拒否。別のイベントは別に数える");
   }
-  ok("回答の送信・更新：20回までは通り、21回目は拒否");
 
   // 4. 幹事操作：60 回分を数えた状態で、61 回目が拒否される（カウンターを直接用意）
   if (SALT) {
