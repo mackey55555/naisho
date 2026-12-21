@@ -98,7 +98,7 @@ try {
     for (const w of must) assert.ok(html.includes(w), `${path} に「${w}」がない`);
   }
   ok("利用規約・プライバシーポリシー（必要な項目・インデックス可）");
-  for (const slug of ["nomikai", "private-answers", "workplace"]) {
+  for (const slug of ["nomikai", "private-answers", "workplace", "dousoukai", "circle"]) {
     const r = await ap.request.get(`${BASE}/guide/${slug}`);
     assert.equal(r.status(), 200, slug);
     assert.equal(r.headers()["x-robots-tag"], undefined, slug);
@@ -110,8 +110,8 @@ try {
     assert.match(html, /"@type":"BreadcrumbList"/, slug);
   }
   assert.equal((await ap.request.get(`${BASE}/guide`)).status(), 200);
-  assert.equal(await ap.locator("section[aria-labelledby=guides] a").count(), 3);
-  ok("ガイド（一覧と3ページ）：インデックス可・h1・canonical・Article/パンくず、トップからリンク");
+  assert.equal(await ap.locator("section[aria-labelledby=guides] a").count(), 5);
+  ok("ガイド（一覧と5ページ）：インデックス可・h1・canonical・Article/パンくず、トップからリンク");
   await ap.getByLabel("イベント名").fill(TITLE);
   // カレンダーから1件入れる → テキストエリアに追記される
   // カレンダーは最初から開いている
@@ -368,7 +368,7 @@ try {
   assert.match(robots, /Sitemap: https:\/\/naisho\.arti-lab\.jp\/sitemap\.xml/);
   const sm = await (await ap.request.get(`${BASE}/sitemap.xml`)).text();
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  assert.deepEqual(locs, ["/", "/guide", "/guide/nomikai", "/guide/private-answers", "/guide/workplace", "/terms", "/privacy"]);
+  assert.deepEqual(locs, ["/", "/guide", "/guide/nomikai", "/guide/private-answers", "/guide/workplace", "/guide/dousoukai", "/guide/circle", "/terms", "/privacy"]);
   assert.ok(!locs.some((l) => /^\/(e|admin|created)\//.test(l)));
   ok("Referrer-Policy / X-Robots-Tag（/e /admin /created のみ）/ robots.txt / sitemap / OGP");
 
