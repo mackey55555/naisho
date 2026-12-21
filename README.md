@@ -76,3 +76,23 @@ pnpm db:migrate    # DATABASE_URL_UNPOOLED（直接接続）で適用
 - 超えたときは「短時間に操作が集中しています。少し時間をおいてお試しください」と表示
 - `RATE_LIMIT_SALT` が未設定のときは制限を行わない（ログにエラーを出す）
 - 作成フォームにはおとり欄（画面外・`aria-hidden`・`tabindex=-1`）がある。入力されていたら、成功したように見せて保存しない
+
+## E2E テスト
+
+`e2e/` にある。本番ビルドを起動して、そこに対して実行する。テストは自分で作ったデータを最後に消す（DB は `.env.local` の `DATABASE_URL`）。
+
+```bash
+pnpm exec playwright install chromium   # 初回だけ
+pnpm build
+# サーバーとテストに同じ値を渡す（値はその場で作り、どこにも保存しない）
+export CRON_SECRET=$(openssl rand -hex 24) RATE_LIMIT_SALT=$(openssl rand -hex 16)
+pnpm start -p 3123 &
+
+pnpm test:e2e          # 作成→回答→秘匿性→編集→幹事操作→締切→削除（PC=1 で PC 幅）
+pnpm test:purge        # 自動削除（期限切れは消え、期間内は残る）
+pnpm test:ratelimit    # レート制限（作成11回目の拒否など）とおとり欄
+```
+
+- `BASE` で対象を変えられる（例：`BASE=https://naisho.arti-lab.jp pnpm test:e2e`）。`test:ratelimit` と `test:purge` はローカル専用
+- `test:ratelimit` は1時間あたりの作成上限を使い切るので、同じ IP から続けて作成できなくなる（ローカルでは `x-forwarded-for` を変えて実行している）
+- 失敗すると、その時点の画面を `fail-*.png` に保存する

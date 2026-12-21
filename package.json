@@ -10,7 +10,10 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "node --env-file=.env.local e2e/e2e.mjs",
+    "test:purge": "node --env-file=.env.local e2e/purge.mjs",
+    "test:ratelimit": "node --env-file=.env.local e2e/ratelimit.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
@@ -31,6 +34,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "playwright": "^1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
